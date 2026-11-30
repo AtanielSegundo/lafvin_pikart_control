@@ -108,18 +108,30 @@ class PIDGains:
 class PositionGains:
     
     # duty per metre of error
+    # kp: Dict[float,float] = field(default_factory=lambda: 
+    #     {0.1: 19392.0, 0.3: 3232.0, 0.6: 2880.8, 0.9: 19392}
+    # )
+    
     kp: Dict[float,float] = field(default_factory=lambda: 
-        {0.1: 19392.0, 0.3: 3232.0, 0.6: 2880.8, 0.9: 19392}
+        {0.1: 31819, 0.3: 5648.9, 0.6: 3828.6, 0.9: 10163}
     )
+    
+    # ki: Dict[float,float] = field(default_factory=lambda: 
+    #         {0.1: 1687.8, 0.3: 841.06, 0.6: 140.18, 0.9: 631}
+    # )
     
     # gentle backstop for residual error; its contribution is bounded by integral_limit below
     ki: Dict[float,float] = field(default_factory=lambda: 
-        {0.1: 1687.8, 0.3: 841.06, 0.6: 140.18, 0.9: 631}
+        {0.1: 1623.1, 0.3: 549.11, 0.6: 140.39, 0.9: 438.28}
     )
+    
+    # kd: Dict[float,float] = field(default_factory=lambda: 
+    #         {0.1: 191.7, 0.3: 359.38, 0.6: 481.2, 0.9: 2156.3}
+    # )
     
     # duty per (m/s) — damping
     kd: Dict[float,float] = field(default_factory=lambda: 
-        {0.1: 191.7, 0.3: 359.38, 0.6: 481.2, 0.9: 2156.3}
+        {0.1: 251.54, 0.3: 742.79, 0.6: 494.58, 0.9: 2242.4}
     )
     
     output_limit  : float = 2200.0  # CRUISE duty cap. Keep within the rate the
@@ -138,8 +150,12 @@ class PositionGains:
     # approach slows smoothly (v ~ sqrt(2*a*d)) instead of charging in at cruise
     # duty and overshooting. Also keeps the final approach slow enough for the
     # encoders. With output_limit 2000 this starts decelerating ~0.44 m out.
+    
+    # decel_gain    : Dict[float,float] = field(default_factory=lambda:
+    #         {0.1: 3886.8, 0.3: 7448.3, 0.6: 2477, 0.9: 1241.3}
+    #)
     decel_gain    : Dict[float,float] = field(default_factory=lambda:
-        {0.1: 3886.8, 0.3: 7448.3, 0.6: 2477, 0.9: 1241.3}
+        {0.1: 2175.8, 0.3: 2383.7, 0.6: 2665.2, 0.9: 4620.2}
     )
 
     def __post_init__(self):
@@ -193,10 +209,10 @@ def index_postion_gains_by_distance(distance:float,gains:PositionGains) -> Tuple
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class HeadingGains:
-    kp: float = 2972.7 # 9308.24 / 2      # duty per rad of heading error
-    ki: float = 16240 # 10359.7 / 2    # gentle backstop for a residual degree or two;
+    kp: float = 4067.8 # 2972.7 # 9308.24 / 2   # duty per rad of heading error
+    ki: float = 28536  # 16240  # 10359.7 / 2    # gentle backstop for a residual degree or two;
                               # bounded by integral_limit below
-    kd: float = 978.17        # duty per (rad/s) -- damping. THE anti-overshoot
+    kd: float = 1402.9 # 978.17        # duty per (rad/s) -- damping. THE anti-overshoot
                               # term: raise it if the kart still swings past,
                               # lower it if the turn crawls or judders. It is
                               # deliberately large -- it has to command REVERSE
@@ -206,7 +222,7 @@ class HeadingGains:
     integral_limit: float = 800.0
     # Deceleration ceiling, same idea as PositionGains.decel_gain: cap |duty| at
     # decel_gain*sqrt(|err|) so the approach follows w ~ sqrt(2*a*theta).
-    decel_gain    : float = 5760.2
+    decel_gain    : float = 15076 # 5760.2
     min_turn_duty : float = 1600.0
     pulse_floor   : bool  = True
     tolerance     : float = 0.005236 # 0.0017453293 # 0.1 deg
@@ -215,7 +231,7 @@ class HeadingGains:
                                      # kart coasts for whatever rate it is still
                                      # carrying when the loop lets go.
     settle_ticks  : int   = 2
-    max_time      : float = 20.0     # s, safety timeout per turn (was 6.0; the
+    max_time      : float = 3.0     # s, safety timeout per turn (was 6.0; the
                                      # damped approach trades speed for accuracy)
 
 # ---------------------------------------------------------------------------
